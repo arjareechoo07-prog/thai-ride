@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d3b66">
+<title>ปั่นพิชิตคำสะกด</title>
+<meta name="claude:search" content="เกมปั่นจักรยาน 3 มิติแบบกึ่งสมจริงสำหรับฝึกสะกดคำภาษาไทย ผู้เล่นปั่นไปชนป้ายคำที่สะกดถูก หลบสิ่งกีดขวาง และเก็บพลังพิเศษใน 3 ด่าน คือ ทุ่งทานตะวัน ถนนเลียบทะเล และเมืองยามค่ำ 3D cycling spelling quiz game.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--navy:#0d3b66;--deep:#08263f;--yel:#f4d35e;--ora:#ee964b;--red:#f95738;--paper:#ffffff;--mist:#eaf0f5;--ink:#10283d;--sub:#4d6478;--ok:#1d8a5f;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);font-family:Kanit,"Leelawadee UI","Noto Sans Thai",sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#app{position:fixed;inset:0;--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.nw{white-space:nowrap}.hidden{display:none!important}
+svg.i{width:1em;height:1em;fill:currentColor;flex:none;display:block}
+
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:5;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 0 calc(12px + var(--sl))}
+#bar{display:flex;align-items:center;gap:8px}
+.pill{height:40px;background:var(--navy);color:#fff;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill svg{font-size:19px;color:var(--yel)}
+#hearts svg{color:var(--red);font-size:20px}#hearts svg.e{color:#3f6485}#hearts{gap:4px;padding:0 10px}
+#timeP.low{background:var(--red)}#timeP.low svg{color:#fff}
+.sq{pointer-events:auto;width:40px;height:40px;border:0;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:20px;padding:0}
+.sp{flex:1}
+#track{position:relative;height:10px;background:#ffffff;border-radius:5px;margin:17px 21px 0}
+#trackIn{position:absolute;left:0;top:0;bottom:0;background:var(--ora);border-radius:4px;width:0}
+#trackDot{position:absolute;top:50%;width:42px;height:32px;margin-top:-17px;transform:translateX(-50%);background:var(--red);color:#fff;border-radius:16px;border:2px solid #fff;padding:3px 5px}#trackDot svg{width:100%;height:100%;display:block}
+#side{position:absolute;left:calc(12px + var(--sl));top:calc(96px + var(--st));display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pw{height:34px;background:#fff;border-radius:8px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;font-weight:600;font-size:15px}.pw img{width:30px;height:30px}
+#combo{background:var(--yel);height:34px;border-radius:8px;padding:0 12px;font-weight:700;font-size:17px;display:flex;align-items:center}
+
+/* question card */
+#qc{position:absolute;left:50%;top:calc(96px + var(--st));transform:translateX(-50%);width:min(640px,calc(100% - 24px));background:#fff;border-radius:12px;overflow:hidden;pointer-events:auto;animation:drop .25s ease-out}
+@keyframes drop{from{transform:translate(-50%,-14px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+#qh{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:7px 12px;font-weight:600;font-size:19px;line-height:1.35}
+#qn{background:var(--yel);color:var(--ink);border-radius:6px;padding:0 9px;font-size:15px;line-height:26px;white-space:nowrap}
+#qt{flex:1}
+#btnHint{border:0;background:var(--ora);color:var(--ink);border-radius:6px;height:32px;padding:0 10px;font-weight:600;font-size:15px;white-space:nowrap}
+#qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:9px}
+.an{border:3px solid #c9d6e1;background:#fff;border-radius:9px;min-height:62px;padding:3px 4px 5px;font-size:24px;font-weight:700;color:var(--navy);line-height:1.25;overflow:hidden}
+.an small{display:block;font-size:13px;font-weight:600;color:var(--sub);line-height:1.3}
+.an.on{background:var(--yel);border-color:var(--navy)}.an.on small{color:var(--navy)}
+.an.off{visibility:hidden}.an.gap{border-style:dashed;color:#8ba0b2;font-size:14px;font-weight:500;pointer-events:none}
+#qd{height:6px;background:var(--mist)}#qdi{height:100%;background:var(--red);width:100%}
+#qw{background:var(--red);color:#fff;text-align:center;font-weight:600;font-size:16px;padding:5px 10px}
+#fb{position:absolute;left:50%;top:calc(96px + var(--st));transform:translateX(-50%);width:min(560px,calc(100% - 24px));border-radius:12px;color:#fff;padding:10px 16px 12px;text-align:center;animation:drop .22s ease-out}
+#fb.ok{background:var(--ok)}#fb.no{background:#b3261e}
+#fb b{display:block;font-size:23px;line-height:1.35}#fb .w{font-size:20px;font-weight:600}#fb p{margin:3px 0 0;font-size:17px;line-height:1.5}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:4;background:rgba(200,30,20,.38);opacity:0;transition:opacity .45s}#flash.on{opacity:1;transition:none}
+.pop{position:absolute;z-index:7;pointer-events:none;font-weight:700;font-size:26px;color:#fff;-webkit-text-stroke:6px var(--navy);paint-order:stroke fill;transform:translate(-50%,-50%);animation:rise .95s ease-out forwards;white-space:nowrap}
+@keyframes rise{to{opacity:0;margin-top:-70px}}
+#ctl{position:absolute;left:0;right:0;bottom:0;z-index:6;display:none;justify-content:space-between;align-items:flex-end;padding:0 calc(16px + var(--sr)) calc(18px + var(--sb)) calc(16px + var(--sl));pointer-events:none}
+@media (hover:none),(pointer:coarse){#ctl.on{display:flex}}
+.cb{pointer-events:auto;touch-action:none;width:74px;height:74px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:36px;display:grid;place-items:center;opacity:.9}
+.cb.down{background:var(--yel);color:var(--ink)}#bBoost{background:var(--red);font-size:15px;font-weight:700;width:80px;height:80px;line-height:1.1}#bBoost svg,#bBrk svg{font-size:28px;margin:0 auto 1px}#bBrk{background:var(--yel);color:var(--ink);font-size:14px;font-weight:700;width:70px;height:70px;line-height:1.1}#bBrk.down{background:#fff}#bBoost.down{background:var(--yel)}
+#ctl .r{display:flex;gap:10px;align-items:flex-end}
+
+/* screens */
+.ov{position:absolute;inset:0;display:none;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:calc(14px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl))}
+.ov.show{display:flex}
+.dim{background:rgba(8,38,63,.66)}
+.card{margin:auto;width:100%;max-width:560px;background:#fff;border-radius:16px;overflow:hidden}
+.card>.hd{background:var(--navy);color:#fff;padding:13px 20px;font-size:23px;font-weight:600;line-height:1.35}
+.card>.bd{padding:16px 20px 20px}
+.wide{max-width:780px}
+.btn{border:0;border-radius:10px;background:var(--red);color:#fff;font-size:20px;font-weight:600;min-height:52px;padding:8px 26px;line-height:1.3}
+.btn:active{background:#d94425}.btn.b2{background:var(--mist);color:var(--navy)}.btn.b3{background:var(--yel);color:var(--ink)}.btn.sm{font-size:15px;min-height:40px;padding:4px 14px}.btn.full{width:100%}
+.btn:disabled{opacity:.45}
+.mut{color:var(--sub);font-size:15px;line-height:1.55}
+label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
+input[type=text],input[type=number],select{width:100%;font:500 18px Kanit,sans-serif;padding:10px 12px;border:2px solid #b9c8d5;border-radius:9px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.cths{display:flex;flex-wrap:wrap;gap:8px}.cth{display:flex;align-items:center;padding:7px 12px 7px 9px;border:2px solid #b9c8d5;border-radius:9px;background:#fff;font:500 15px Kanit,sans-serif;color:var(--ink);cursor:pointer}.cth i{width:16px;height:22px}.cth span{margin-left:8px;white-space:nowrap}.cth.on{border-color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}.fd{margin-bottom:12px}.two{display:flex;gap:12px}.two>*{flex:1;min-width:0}
+.err{color:#b3261e;font-weight:600;font-size:15px;min-height:24px}
+
+/* title */
+#ovTitle{align-items:flex-end;pointer-events:none}
+#ovTitle .in{pointer-events:auto;width:min(520px,100%);margin-top:auto}
+#ovTitle h1{margin:0;color:#fff;font-size:clamp(42px,8.6vw,76px);line-height:1.12;font-weight:700;letter-spacing:-.5px;text-shadow:0 3px 0 var(--navy),0 0 26px rgba(8,38,63,.55)}
+#ovTitle p{margin:8px 0 16px;color:#fff;font-size:19px;line-height:1.55;font-weight:500;text-shadow:0 1px 8px rgba(8,38,63,.9)}
+.foot{margin-top:14px;color:#fff;font-size:14px;line-height:1.5;text-shadow:0 1px 6px rgba(8,38,63,.95)}
+#acts{display:flex;gap:10px;flex-wrap:wrap}
+#teacher{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));z-index:21;height:40px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-weight:600;font-size:15px;padding:0 14px}
+#btnSnd2{position:absolute;right:calc(112px + var(--sr));top:calc(12px + var(--st));z-index:21}
+#qual{position:absolute;right:calc(12px + var(--sr));top:calc(60px + var(--st));z-index:21;width:auto;font-size:14px;padding:6px 8px;border:0;background:var(--navy);color:#fff;border-radius:8px;font-weight:500}
+
+/* select */
+#ovSel{pointer-events:none;align-items:center;justify-content:flex-end}
+#ovSel .card{pointer-events:auto;margin:0;max-width:400px}
+.chs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ch{border:3px solid #c9d6e1;border-radius:11px;background:#fff;padding:0 0 4px;overflow:hidden;font-weight:600;font-size:16px}.ch img{width:100%;display:block}
+.ch.on{border-color:var(--red);background:var(--yel)}
+.bks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}.co{border:3px solid #c9d6e1;border-radius:11px;background:#fff;padding:0 0 3px;overflow:hidden;font-weight:600;font-size:15px;line-height:1.35}.co img{width:100%;display:block}.co.on{border-color:var(--red);background:var(--yel)}
+h3{font-size:16px;margin:14px 0 8px;font-weight:600}h3:first-child{margin-top:0}
+@media (max-aspect-ratio:1/1){#ovSel{align-items:flex-end;justify-content:center}#ovSel .card{max-width:560px}#ovTitle .in{margin-inline:auto}}
+
+/* how to */
+.how{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.how>div{background:var(--mist);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.6}
+.how b{color:var(--navy)}
+kbd{display:inline-block;background:var(--navy);color:#fff;border-radius:5px;padding:0 8px;font:600 14px/24px Kanit;min-width:24px;text-align:center}
+.lgd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lgd div{background:var(--mist);border-radius:10px;padding:6px 8px 9px;text-align:center;font-size:14px;line-height:1.4}.lgd img{width:66px;height:66px;display:block;margin:0 auto}.lgd b{display:block;font-size:16px}
+.ex{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}.ex span{border:3px solid #c9d6e1;border-radius:9px;text-align:center;font-weight:700;font-size:20px;padding:4px;color:var(--navy)}.ex .on{background:var(--yel);border-color:var(--navy)}
+@media (max-width:620px){.how{grid-template-columns:1fr}.lgd{grid-template-columns:1fr 1fr}}
+
+#cnt{position:absolute;inset:0;z-index:15;display:none;place-items:center;pointer-events:none}#cnt.show{display:grid}
+#cntN{font-size:min(38vw,230px);font-weight:700;color:#fff;-webkit-text-stroke:14px var(--navy);paint-order:stroke fill;line-height:1}
+#cntN.z{animation:zo .7s ease-out}@keyframes zo{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+
+#big{position:absolute;left:0;right:0;bottom:11%;z-index:14;text-align:center;color:#fff;font-weight:700;font-size:clamp(46px,11vw,112px);line-height:1.15;-webkit-text-stroke:12px var(--navy);paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}#big.go{animation:bg 2.6s ease-out}@keyframes bg{0%{opacity:0;transform:scale(1.7)}14%{opacity:1;transform:none}78%{opacity:1}100%{opacity:0}}
+#skip{position:absolute;left:0;right:0;bottom:calc(20px + var(--sb));z-index:14;text-align:center;color:#fff;font-size:16px;font-weight:500;pointer-events:none;text-shadow:0 1px 6px rgba(8,38,63,.95)}
+#flash.w{background:#fff}
+.pod{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:8px;align-items:end;margin:10px 0 8px}
+.pod>div{text-align:center;min-width:0}.pod .nm{font-weight:600;font-size:16px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.pod .sc{font-size:17px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.pod .md{width:46px;height:46px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;font-size:26px;color:#fff;background:#8fa3b3}.pod .p1 .md{width:58px;height:58px;font-size:33px;background:var(--ora)}.pod .p3 .md{background:#b5734a}
+.pod .bk{margin-top:5px;border-radius:9px 9px 0 0;background:var(--navy);color:#fff;font-weight:700;font-size:34px;line-height:1;display:grid;place-items:center;height:60px;transform-origin:bottom;animation:up .55s ease-out both}.pod .p1 .bk{height:96px;font-size:48px;background:var(--red)}.pod .p3 .bk{height:42px;font-size:26px}
+.pod .me .nm{background:var(--yel);border-radius:6px;padding:0 6px}@keyframes up{from{transform:scaleY(0)}to{transform:none}}
+#dlg{position:absolute;inset:0;z-index:70;background:rgba(8,38,63,.66);display:none;padding:16px}#dlg.show{display:flex}
+/* results */
+.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.st3 div{background:var(--mist);border-radius:10px;text-align:center;padding:8px 4px;font-size:15px}.st3 b{display:block;font-size:28px;line-height:1.25;color:var(--navy);font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:6px;justify-content:center;font-size:46px;color:#c9d6e1}.stars .on{color:var(--ora)}
+.rv{border:2px solid #c9d6e1;border-radius:10px;max-height:190px;overflow-y:auto;touch-action:pan-y;font-size:16px}
+.rv div{padding:7px 12px;border-bottom:1px solid #dde6ed;line-height:1.5}.rv div:last-child{border:0}.rv s{color:#b3261e}.rv b{color:var(--ok);font-size:18px}.rv small{display:block;color:var(--sub);font-size:14px}
+.bdl{border:2px solid #c9d6e1;border-radius:10px;overflow:hidden;font-size:16px}.bdl div{display:flex;gap:10px;padding:6px 12px;border-bottom:1px solid #dde6ed}.bdl div:last-child{border:0}.bdl .me{background:var(--yel)}.bdl span:nth-child(2){flex:1}
+.fx{color:var(--red);font-size:24px;margin:0 3px}
+.rw{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.rw .btn{flex:1}
+
+/* topics */
+.tp{display:block;width:100%;text-align:left;border:3px solid #c9d6e1;border-radius:12px;background:#fff;padding:11px 15px;margin-bottom:10px;line-height:1.45}.tp:hover,.tp:active{border-color:var(--red);background:var(--yel)}.tp b{display:block;font-size:21px;color:var(--navy)}.tp>span{display:block;font-size:15px}.tp small{font-size:14px;color:var(--sub)}
+#qt{white-space:pre-line}#qt{min-width:0}#btnHint{flex:none}#qh.lg{font-size:16px;line-height:1.45;flex-wrap:wrap;row-gap:4px}#qh.lg #qt{order:3;flex:1 0 100%}#qh.lg #btnHint{margin-left:auto}
+.rq{display:block;white-space:pre-line;font-size:15px}
+/* teacher */
+.adm{overflow:clip}.adm h2{font-size:20px;font-weight:600;margin:26px 0 10px;padding-top:16px;border-top:2px solid #dde6ed;color:var(--navy)}.adm .mut+h2{margin-top:0;padding-top:6px;border-top:0}
+textarea{width:100%;font:500 17px/1.5 Kanit,sans-serif;padding:9px 12px;border:2px solid #b9c8d5;border-radius:9px;background:#fff;color:var(--ink);resize:vertical;-webkit-user-select:text;user-select:text;display:block}
+.si{display:flex;gap:10px;align-items:stretch;border:3px solid #c9d6e1;border-radius:11px;padding:6px;margin-bottom:7px}.si.on{border-color:var(--navy);background:var(--mist)}.sn{flex:1;border:0;background:none;text-align:left;font-size:17px;padding:4px;line-height:1.4}.sn b{font-weight:600}.sn .nw{color:var(--sub);font-size:15px}
+.sw{border:0;background:#dde6ed;border-radius:9px;min-height:42px;width:88px;display:flex;align-items:center;gap:7px;padding:0 9px;font-weight:600;font-size:15px}.sw i{width:20px;height:20px;border-radius:50%;background:#8ba0b2}.sw.on{background:var(--ok);color:#fff;flex-direction:row-reverse;justify-content:space-between}.sw.on i{background:#fff}
+.ck{display:flex;align-items:center;gap:8px;margin:7px 0 0;min-height:36px;font-size:16px}.ck input{width:24px;height:24px;margin:0;accent-color:var(--ok)}.lk{display:flex;gap:8px}.lk input{font-size:15px;min-width:0}.cl{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.cl span{background:var(--mist);border-radius:6px;padding:2px 9px;font-size:14px;font-weight:600;white-space:nowrap}
+.ft{position:sticky;bottom:calc(-14px - var(--sb));display:flex;gap:8px;align-items:center;background:var(--navy);padding:10px 20px calc(10px + var(--sb));color:#fff;font-size:15px;line-height:1.4}.ft span{flex:1}.ft .btn{flex:none}
+.qi span{white-space:pre-line}@media (max-width:620px){.adm .two{flex-direction:column;gap:0}.ft{padding-inline:12px}}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;border:0;border-radius:9px;background:var(--mist);min-height:46px;font-weight:600;font-size:15px;line-height:1.25;padding:4px}.tabs .on{background:var(--navy);color:#fff}
+#qList{border:2px solid #c9d6e1;border-radius:10px;max-height:250px;overflow-y:auto;touch-action:pan-y}
+.qi{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #dde6ed;font-size:15px;line-height:1.45}.qi span{flex:1}.qi button{border:0;border-radius:7px;background:var(--yel);font-weight:600;font-size:14px;min-height:34px;padding:0 12px}.qi .del{background:#f7c9c1}
+.nms{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.nms>div{text-align:center}.nms img{width:76px;border-radius:10px;display:block;margin:0 auto 6px}.nms input{text-align:center;padding:8px 6px}@media (max-width:560px){.nms{grid-template-columns:1fr 1fr}}
+.cn{display:block;padding:0 3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#toast{position:absolute;left:50%;top:calc(64px + var(--st));transform:translateX(-50%);z-index:60;background:var(--navy);color:#fff;padding:9px 18px;border-radius:9px;font-size:16px;display:none;max-width:92%;text-align:center}
+#load{position:absolute;inset:0;z-index:50;background:var(--navy);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:20px;font-weight:600;text-align:center;padding:24px}#load.show{display:flex}
+#load i{width:52px;height:52px;border-radius:50%;border:6px solid #3f6485;border-top-color:var(--yel);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+@media (max-width:560px){.pill{height:34px;font-size:16px;padding:0 8px;gap:4px;border-radius:7px}.pill svg{font-size:15px}#hearts{padding:0 7px;gap:2px}#hearts svg{font-size:14px}.sq{width:34px;height:34px;font-size:17px}#bar{gap:5px}#hud{padding-inline:8px}#qc,#fb{top:calc(88px + var(--st));width:calc(100% - 16px)}#qh{font-size:17px;padding:6px 10px}.an{font-size:20px;min-height:58px}#qa{gap:6px;padding:7px}#side{top:auto;bottom:calc(118px + var(--sb))}.card>.bd{padding:14px}.btn{font-size:18px}}
+@media (max-height:480px){#qa{padding:6px}.an{min-height:48px;font-size:20px}.an small{font-size:12px}#qh{padding:4px 10px;font-size:17px}#qc,#fb{top:calc(84px + var(--st));width:min(520px,calc(100% - 300px))}#ovTitle h1{font-size:44px}#ovTitle p{font-size:16px;margin:4px 0 10px}.cb{width:68px;height:68px}#bBoost{width:74px;height:74px;font-size:13px}#ovSel .bd{padding:10px 14px}#ovSel h3{margin:6px 0 5px}.bks{grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}.co{font-size:11px;white-space:nowrap}#ovSel .hd{padding:7px 14px;font-size:18px}.ch img{height:58px;object-fit:cover;object-position:50% 40%}}
+@media (max-width:960px) and (min-height:481px){#side{top:auto;bottom:calc(118px + var(--sb))}}
+@media (prefers-reduced-motion:reduce){.pop,#qc,#fb,#cntN.z{animation-duration:.01s}.pop{animation-duration:.9s}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-heart" viewBox="0 0 24 24"><path d="M12 21C5 15.5 2 12.3 2 8.3 2 5.2 4.4 3 7.2 3 9.200 3 11 4 12 5.700 13 4 14.800 3 16.800 3 19.600 3 22 5.200 22 8.300c0 4-3 7.200-10 12.700z"/></symbol>
+<symbol id="s-time" viewBox="0 0 24 24"><path d="M9 1h6v2.500H9zM12 5a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1.300 10h-2.600V8.500h2.600z"/></symbol>
+<symbol id="s-star" viewBox="0 0 24 24"><path d="M12 1.800l3.100 6.500 7.100.9-5.200 4.900 1.300 7.100L12 17.800l-6.300 3.400L7 14.100 1.800 9.200l7.100-.9z"/></symbol>
+<symbol id="s-snd" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM15.500 8.200v7.600c1.500-.7 2.500-2.100 2.500-3.800s-1-3.100-2.500-3.800zM15.500 3.200v2.300a7 7 0 0 1 0 13v2.300a9 9 0 0 0 0-17.600z"/></symbol>
+<symbol id="s-mut" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM22 9.400L20.600 8 18.500 10.100 16.400 8 15 9.400l2.100 2.100L15 13.600l1.400 1.400 2.100-2.100 2.100 2.100 1.400-1.400-2.100-2.100z"/></symbol>
+<symbol id="s-pau" viewBox="0 0 24 24"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z"/></symbol>
+<symbol id="s-l" viewBox="0 0 24 24"><path d="M16.500 3L6 12l10.500 9z"/></symbol><symbol id="s-r" viewBox="0 0 24 24"><path d="M7.500 3L18 12 7.500 21z"/></symbol>
+<symbol id="s-dn" viewBox="0 0 24 24"><path d="M12 21l-9-9h5V3h8v9h5z"/></symbol><symbol id="s-fire" viewBox="0 0 24 24"><path d="M13 1c1 4.500 6.500 7 6.500 13.500A7.500 7.500 0 0 1 12 22a7.500 7.500 0 0 1-7.500-7.500C4.500 11 6.500 9 7.500 6.500c1 1 1.700 2 2 3.500C11.500 8 13 5 13 1zM12 20a3.500 3.500 0 0 0 3.500-3.600c0-2.400-2-3.400-2.700-5.400-1 2.200-4.300 3-4.300 5.500A3.500 3.500 0 0 0 12 20z"/></symbol>
+<symbol id="s-up" viewBox="0 0 24 24"><path d="M12 3l9 9h-5v9H8v-9H3z"/></symbol>
+</defs></svg>
+<div id="app">
+  <canvas id="c"></canvas><div id="flash"></div>
+  <div id="hud" class="hidden">
+    <div id="bar"><div class="pill" id="hearts"></div><div class="pill" id="timeP"><svg class="i"><use href="#s-time"/></svg><span id="time">0</span></div><div class="pill"><svg class="i"><use href="#s-star"/></svg><span id="score">0</span></div><div class="sp"></div><button class="sq" id="btnSnd" aria-label="เปิดหรือปิดเสียง"><svg class="i"><use href="#s-snd"/></svg></button><button class="sq" id="btnPause" aria-label="หยุดชั่วคราว"><svg class="i"><use href="#s-pau"/></svg></button></div>
+    <div id="track"><div id="trackIn"></div><div id="trackDot"><svg viewBox="0 0 40 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="23" r="6.500"/><circle cx="32" cy="23" r="6.500"/><path d="M8 23l7-9h12l5 9M15 14l5 9 7-9M27 14l-1.500-4h4"/><path stroke-width="4" d="M14.500 11.500L22 6l5 5"/><path d="M15 12l5.500 4-1.500 6"/></g><circle cx="25" cy="3.600" r="3.300" fill="currentColor"/></svg></div></div>
+    <div id="side"><div id="combo" class="hidden"></div><div id="pows"></div></div>
+    <div id="qc" class="hidden"><div id="qh"><span id="qn"></span><span id="qt"></span><button id="btnHint" class="hidden"></button></div><div id="qa"></div><div id="qw" class="hidden"></div><div id="qd"><div id="qdi"></div></div></div>
+    <div id="fb" class="hidden" role="status"></div>
+  </div>
+  <div id="ctl"><div class="r"><button class="cb" id="bL" aria-label="ไปเลนซ้าย"><svg class="i"><use href="#s-l"/></svg></button><button class="cb" id="bBrk"><span><svg class="i"><use href="#s-dn"/></svg>เบรก</span></button></div><div class="r"><button class="cb" id="bBoost"><span><svg class="i"><use href="#s-up"/></svg>เร่ง</span></button><button class="cb" id="bR" aria-label="ไปเลนขวา"><svg class="i"><use href="#s-r"/></svg></button></div></div>
+
+  <div class="ov show" id="ovTitle"><div class="in"><h1 id="tH"></h1><p id="tP"></p><div id="acts"><button class="btn" id="btnStart">เริ่มเล่น</button></div><div class="foot"><span class="nw">ครูอาจารี ชูสุวรรณ :</span> <span class="nw">ผู้สอนวิชาภาษาไทย ม.6 :</span> <span class="nw">โรงเรียนกระทุ่มแบน</span> <span class="nw">"วิเศษสมุทคุณ"</span></div></div></div>
+  <button id="teacher">สำหรับครู</button><button class="sq" id="btnSnd2" aria-label="เปิดหรือปิดเสียง"></button>
+  <select id="qual" aria-label="ความละเอียดภาพ"><option value="auto">ภาพ: ปรับอัตโนมัติ</option><option value="3">ภาพ: สูงสุด</option><option value="2">ภาพ: สูง</option><option value="1">ภาพ: กลาง</option><option value="0">ภาพ: ประหยัด</option></select>
+
+  <div class="ov dim" id="ovReg"><div class="card"><div class="hd">ข้อมูลผู้เล่น</div><div class="bd"><div class="fd"><label for="rN">ชื่อ-นามสกุล</label><input type="text" id="rN" maxlength="70" autocomplete="off"></div><div class="two"><div class="fd"><label for="rR">ห้อง</label><input type="text" id="rR" maxlength="12" autocomplete="off" placeholder="เช่น ม.6/1"></div><div class="fd"><label for="rS">เลขที่</label><input type="text" id="rS" maxlength="3" inputmode="numeric" autocomplete="off"></div></div><div class="err" id="rE" role="alert"></div><button class="btn full" id="btnReg">เลือกนักปั่น</button></div></div></div>
+
+  <div class="ov dim" id="ovSet"><div class="card"><div class="hd">เลือกเรื่องที่จะเล่น</div><div class="bd" id="tpL"></div></div></div>
+
+  <div class="ov" id="ovSel"><div class="card"><div class="hd">เลือกนักปั่นและจักรยาน</div><div class="bd"><h3>นักปั่น</h3><div class="chs" id="chs"></div><h3>ลายจักรยาน</h3><div class="bks" id="cols"></div><button class="btn full" id="btnSel">ดูวิธีเล่น</button></div></div></div>
+
+  <div class="ov dim" id="ovHow"><div class="card wide"><div class="hd">วิธีเล่น</div><div class="bd">
+    <div class="how"><div><b>คอมพิวเตอร์</b><br><kbd>←</kbd> <kbd>→</kbd> เปลี่ยนเลน<br>กด <kbd>↑</kbd> ค้างไว้เพื่อเร่ง<br>กด <kbd>↓</kbd> ค้างไว้เพื่อเบรก</div><div><b>มือถือและไอแพด</b><br><span class="nw">แตะปุ่มซ้าย-ขวา</span> <span class="nw">หรือปัดหน้าจอ</span> <span class="nw">เพื่อเปลี่ยนเลน</span><br><span class="nw">กดปุ่ม “เร่ง”</span> <span class="nw">หรือ “เบรก” ค้างไว้</span> <span class="nw">เพื่อคุมความเร็ว</span></div></div>
+    <h3>ตอบคำถาม</h3><div class="mut"><span class="nw">โจทย์จะขึ้นด้านบน</span> <span class="nw">คำตอบอยู่คนละเลน</span> <span class="nw">ปั่นเข้าไปชนคำตอบที่เลือก</span> <span class="nw">ยังไม่แน่ใจให้เบรกไว้ก่อน</span> <span class="nw">ถ้ายังไม่เลือก</span> <span class="nw">จักรยานจะหยุดรอหน้าป้าย</span></div><div class="ex"><span>คำตอบ ก</span><span class="on">คำตอบ ข</span><span>คำตอบ ค</span></div><div class="mut"><span class="nw">ตอบถูกได้ 100 คะแนนขึ้นไป</span> <span class="nw">และเวลาเพิ่ม 4 วินาที</span> <span class="nw">ตอบผิดเสียหัวใจ 1 ดวง</span></div>
+    <h3>สิ่งที่จะเจอระหว่างทาง</h3><div class="lgd" id="lgd"></div>
+    <div class="rw"><button class="btn" id="btnGo">เริ่มปั่น</button></div></div></div></div>
+
+  <div id="big"></div><div id="skip" class="hidden">แตะเพื่อดูคะแนน</div>
+  <div id="cnt"><div id="cntN"></div></div>
+  <div class="ov dim" id="ovPause"><div class="card"><div class="hd">หยุดชั่วคราว</div><div class="bd"><div class="rw" style="margin-top:0"><button class="btn" id="btnRes">ปั่นต่อ</button><button class="btn b2" id="btnQuit">จบเกมและดูคะแนน</button></div></div></div></div>
+  <div class="ov dim" id="ovStage"><div class="card"><div class="hd" id="sT"></div><div class="bd"><div class="st3" id="sS"></div><div class="mut" id="sB"></div><div class="rw"><button class="btn" id="btnNext"></button></div></div></div></div>
+  <div class="ov dim" id="ovEnd"><div class="card wide"><div class="hd" id="eT"></div><div class="bd"><div class="stars" id="eStar"></div><div class="st3" id="eS"></div><button class="btn hidden" id="btnCert" style="width:100%">รับเกียรติบัตร</button><div class="mut hidden" id="cNo"></div><h3 id="bT"></h3><div class="mut" id="sv"></div><div class="hidden" id="bd"></div><div id="rvW"><h3>ข้อที่ควรทบทวน</h3><div class="rv" id="rv"></div></div><div class="rw"><button class="btn" id="btnAgain">เล่นอีกครั้ง</button><button class="btn b2" id="btnHome">กลับหน้าแรก</button></div></div></div></div>
+  <div class="ov dim" id="ovCert"><div class="card wide" style="max-width:920px"><div class="hd" id="cT"></div><div class="bd"><img id="cI" alt="" style="width:100%;display:block;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto"><div class="mut" style="margin-top:8px"><span class="nw">บนโทรศัพท์</span> <span class="nw">แตะภาพค้างไว้เพื่อบันทึกได้เช่นกัน</span></div><div class="mut" id="cE" role="status"></div><div class="rw"><button class="btn" id="btnCS">บันทึกภาพ</button><button class="btn b2" id="btnCB">กลับ</button></div></div></div></div>
+
+  <div class="ov dim" id="ovAdm"><div class="card wide adm"><div class="hd">จัดการเกม</div><div class="bd">
+    <div class="mut" id="aMode"></div>
+    <h2>เรื่องทั้งหมด</h2><div id="sL"></div><div class="mut" id="sI"></div>
+    <div class="tl"><button class="btn sm" id="sAdd">เพิ่มเรื่องใหม่</button><button class="btn sm b2" id="sDup">ทำสำเนาเรื่องที่เลือก</button><button class="btn sm b2" id="sDel">ลบเรื่องที่เลือก</button></div>
+    <h2 id="dH"></h2>
+    <div class="two"><div class="fd"><label for="dName">ชื่อเรื่อง</label><input type="text" id="dName" maxlength="60"></div><div class="fd"><label for="dTitle">ชื่อเกม (เว้นวรรคตรงที่ให้ขึ้นบรรทัดใหม่)</label><input type="text" id="dTitle" maxlength="40"></div></div>
+    <div class="fd"><label for="dTag">คำอธิบายใต้ชื่อเกม</label><input type="text" id="dTag" maxlength="140"></div>
+    <div class="fd"><label for="dWin">ข้อความบนแท่นรับถ้วย</label><input type="text" id="dWin" maxlength="40"></div>
+    <div class="two"><div class="fd"><label for="dS0">ชื่อด่าน 1</label><input type="text" id="dS0" maxlength="30"></div><div class="fd"><label for="dS1">ชื่อด่าน 2</label><input type="text" id="dS1" maxlength="30"></div><div class="fd"><label for="dS2">ชื่อด่าน 3</label><input type="text" id="dS2" maxlength="30"></div></div>
+    <div class="fd"><label>สีเกียรติบัตรของเรื่องนี้</label><div class="cths" id="dCo"></div><div class="tl"><button class="btn sm b2" id="cPv2">ดูตัวอย่างเกียรติบัตร</button></div></div>
+    <div class="fd" id="dL"><label for="dU">ลิงก์ตรงเข้าเรื่องนี้ (ใช้ได้เมื่อเปิดเรื่องนี้อยู่)</label><div class="lk"><input type="text" id="dU" readonly><button class="btn sm b2" id="dC">คัดลอก</button></div></div>
+    <h2>คำถาม</h2><div class="tabs" id="tabs"></div><div id="qList"></div>
+    <h3 id="fT"></h3><input type="hidden" id="fI" value="-1"><div class="fd"><label for="fQ">โจทย์</label><textarea id="fQ" rows="2"></textarea></div>
+    <div class="two"><div class="fd"><label for="f0">ตัวเลือก 1</label><input type="text" id="f0"><label class="ck"><input type="checkbox" id="k0">ถูก</label></div><div class="fd"><label for="f1">ตัวเลือก 2</label><input type="text" id="f1"><label class="ck"><input type="checkbox" id="k1">ถูก</label></div><div class="fd"><label for="f2">ตัวเลือก 3 (เว้นได้)</label><input type="text" id="f2"><label class="ck"><input type="checkbox" id="k2">ถูก</label></div></div>
+    <div class="mut">ติ๊ก “ถูก” ใต้ตัวเลือกที่เป็นเฉลย ถ้าตอบได้ 2 แบบให้ติ๊กทั้ง 2 ข้อ</div>
+    <div class="fd" style="margin-top:10px"><label for="fN">คำอธิบายหลังตอบ (เว้นได้)</label><input type="text" id="fN"></div>
+    <div class="tl"><button class="btn sm" id="aSave">บันทึกข้อนี้</button><button class="btn sm b2" id="aClr">ล้างช่องกรอก</button></div>
+    <h3>วางคำถามหลายข้อจาก Excel หรือ Google Sheets</h3><div class="mut">เรียงคอลัมน์ตามนี้ แล้วคัดลอกทั้งตารางมาวาง ข้อที่ถูกใส่ 1, 2, 3 หรือ ก, ข, ค ถ้าถูก 2 ข้อใส่ 1,2</div><div class="cl"><span>ด่าน</span><span>โจทย์</span><span>ตัวเลือก 1</span><span>ตัวเลือก 2</span><span>ตัวเลือก 3</span><span>ข้อที่ถูก</span><span>คำอธิบาย</span></div>
+    <textarea id="pB" rows="4" aria-label="วางตารางคำถามที่นี่"></textarea><div class="mut" id="pI" role="status"></div><div class="tl"><button class="btn sm" id="pAdd" disabled>เพิ่มต่อจากคำถามเดิม</button><button class="btn sm b2" id="pRep" disabled>แทนที่คำถามเดิมทั้งเรื่อง</button></div>
+    <h2>หน้าแรกเมื่อเปิดหลายเรื่อง</h2><div class="two"><div class="fd"><label for="pT">ชื่อเกมรวม</label><input type="text" id="pT" maxlength="40"></div><div class="fd" style="flex:2"><label for="pG">คำอธิบาย</label><input type="text" id="pG" maxlength="140"></div></div>
+    <h2>เกียรติบัตร</h2><div class="mut">นักเรียนที่เข้าเส้นชัยครบทุกด่านจะได้รับ ทุกเรื่องใช้รูปแบบเดียวกัน ชื่อและสีเปลี่ยนตามเรื่อง</div>
+    <div class="fd" style="margin-top:10px"><label for="cAc">ข้อความกิจกรรม</label><input type="text" id="cAc" maxlength="120"></div>
+    <div class="two"><div class="fd"><label for="cBy">ชื่อผู้มอบ</label><input type="text" id="cBy" maxlength="60"></div><div class="fd"><label for="cRo">ตำแหน่ง</label><input type="text" id="cRo" maxlength="60"></div><div class="fd"><label for="cMi">ตอบถูกอย่างน้อย (%) 0 = ได้ทุกคน</label><input type="number" id="cMi" min="0" max="100" inputmode="numeric"></div></div>
+    <div class="tl"><button class="btn sm b2" id="cPv">ดูตัวอย่างเกียรติบัตรของเรื่องที่เลือก</button></div>
+    <h2>ชื่อนักปั่น</h2><div class="nms" id="aNames"></div>
+    <h2>สำรองข้อมูล</h2><div class="tl"><button class="btn sm b2" id="aPull">ดึงจาก Google Sheet</button><button class="btn sm b2" id="aExp">ส่งออกทุกเรื่อง</button><button class="btn sm b2" id="aExp1">ส่งออกเฉพาะเรื่องที่เลือก</button><button class="btn sm b2" id="aImp">นำเข้าไฟล์</button><button class="btn sm b2" id="aRst">คืนคลังตั้งต้น</button><input type="file" id="aFile" accept="application/json,.json" class="hidden"></div>
+    <h2>ดูตัวอย่างฉากเข้าเส้นชัยและหน้าอันดับ</h2><div class="tl" id="demos"></div>
+    </div><div class="ft"><span id="aSt" role="status"></span><button class="btn sm b3" id="aPush">บันทึกขึ้น Google Sheet</button><button class="btn sm b2" id="aClose">ปิด</button></div></div></div>
+  <div id="dlg" role="dialog" aria-modal="true"><div class="card" style="max-width:420px"><div class="hd" id="dT"></div><div class="bd"><input type="text" id="dI" autocomplete="off" aria-labelledby="dT"><div class="rw"><button class="btn b2" id="dN">ยกเลิก</button><button class="btn" id="dY">ตกลง</button></div></div></div></div>
+  <div id="toast" role="status"></div><div id="load" class="show"><i></i><span id="loadT">กำลังเตรียมนักปั่นและเส้นทาง</span></div>
+</div>
+<script src="config.js"></script><script src="questions.js"></script><script src="models.js"></script><script src="game.js"></script>
+</body>
+</html>
