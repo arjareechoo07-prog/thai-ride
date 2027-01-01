@@ -2,45 +2,13 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<script>
-/* แก้ iPad/iPhone ไม่มีเสียง (ทำงานเฉพาะอุปกรณ์ iOS) */
-(function(){
-  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(!ios) return;
-  var list=[], quiet=null, C=window.AudioContext||window.webkitAudioContext;
-  if(C){
-    var W=class extends C{ constructor(){ super(...arguments); var c=this; list.push(c); c.addEventListener('statechange',function(){ if(c.state==='running') c.ran=true; }); } };
-    window.AudioContext=window.webkitAudioContext=W;
-  }
-  function session(){
-    try{
-      if(navigator.audioSession){ navigator.audioSession.type='playback'; return; }
-      if(!quiet){
-        var n=4000, b=new Uint8Array(44+n), v=new DataView(b.buffer), w=function(o,t){ for(var i=0;i<t.length;i++) b[o+i]=t.charCodeAt(i); };
-        w(0,'RIFF'); v.setUint32(4,36+n,true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-        v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true); b.fill(128,44);
-        quiet=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));
-        quiet.loop=true; quiet.setAttribute('playsinline','');
-      }
-      if(quiet.paused){ var p=quiet.play(); if(p) p.catch(function(){}); }
-    }catch(e){}
-  }
-  function unlock(){
-    session();
-    list.forEach(function(c){ if(c.state==='running') c.ran=true; if(c.state==='interrupted'||(c.state==='suspended'&&!c.ran)) c.resume(); });
-  }
-  session();
-  ['touchend','click'].forEach(function(t){ document.addEventListener(t,unlock,true); });
-  document.addEventListener('visibilitychange',function(){ if(quiet){ if(document.hidden) quiet.pause(); else session(); } });
-})();
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d3b66">
 <title>เกมปั่นจักรยานพิชิตภาษาไทย</title>
 <meta name="description" content="ปั่นชนคำตอบที่ถูก หลบสิ่งกีดขวาง แล้วเข้าเส้นชัยให้ครบทุกด่าน">
 <meta property="og:type" content="website"><meta property="og:title" content="เกมปั่นจักรยานพิชิตภาษาไทย"><meta property="og:description" content="ปั่นชนคำตอบที่ถูก หลบสิ่งกีดขวาง แล้วเข้าเส้นชัยให้ครบทุกด่าน"><meta property="og:url" content="https://arjareechoo07-prog.github.io/thai-ride/"><meta property="og:image" content="https://arjareechoo07-prog.github.io/thai-ride/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="เกมปั่นจักรยาน 3 มิติแบบกึ่งสมจริงสำหรับฝึกสะกดคำภาษาไทย ผู้เล่นปั่นไปชนป้ายคำที่สะกดถูก หลบสิ่งกีดขวาง และเก็บพลังพิเศษใน 3 ด่าน คือ ทุ่งทานตะวัน ถนนเลียบทะเล และเมืองยามค่ำ 3D cycling spelling quiz game.">
-<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="fonts.css?v=4">
 <style>
 :root{--navy:#0d3b66;--deep:#08263f;--yel:#f4d35e;--ora:#ee964b;--red:#f95738;--paper:#ffffff;--mist:#eaf0f5;--ink:#10283d;--sub:#4d6478;--ok:#1d8a5f;}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -165,6 +133,7 @@ kbd{display:inline-block;background:var(--navy);color:#fff;border-radius:5px;pad
 .rw{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.rw .btn{flex:1}
 
 /* topics */
+.cs3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.cs{border:3px solid #c9d6e1;border-radius:11px;background:#fff;padding:4px 4px 5px;font-weight:600;font-size:16px;line-height:1.35;color:var(--navy);min-width:0}.cs img{width:100%;display:block;border-radius:5px;margin-bottom:4px;aspect-ratio:1754/1240}.cs.on{border-color:var(--red);background:#fff3ef}@media (max-width:480px){#ovCert .rw .btn{flex:1 0 100%}.cs{font-size:14px;white-space:nowrap;padding:3px 2px 4px}.cs3{gap:6px}}@media (max-width:340px){.cs{font-size:13px}}.gb{display:grid;place-items:center;min-height:110px;padding:12px;border:2px dashed #9db2c4;border-radius:11px;background:#fff;color:var(--sub);font-size:15px;margin-bottom:10px}.gb img{max-width:min(300px,100%);max-height:110px;display:block}
 .tp{display:block;width:100%;text-align:left;border:3px solid #c9d6e1;border-radius:12px;background:#fff;padding:11px 15px;margin-bottom:10px;line-height:1.45}.tp:hover,.tp:active{border-color:var(--red);background:var(--yel)}.tp b{display:block;font-size:21px;color:var(--navy)}.tp>span{display:block;font-size:15px}.tp small{font-size:14px;color:var(--sub)}
 #qt{white-space:pre-line}#qt{min-width:0}#btnHint{flex:none}#qh.lg{font-size:16px;line-height:1.45;flex-wrap:wrap;row-gap:4px}#qh.lg #qt{order:3;flex:1 0 100%}#qh.lg #btnHint{margin-left:auto}
 .rq{display:block;white-space:pre-line;font-size:15px}
@@ -236,7 +205,7 @@ textarea{width:100%;font:500 17px/1.5 Kanit,sans-serif;padding:9px 12px;border:2
   <div class="ov dim" id="ovPause"><div class="card"><div class="hd">หยุดชั่วคราว</div><div class="bd"><div class="rw" style="margin-top:0"><button class="btn" id="btnRes">ปั่นต่อ</button><button class="btn b2" id="btnQuit">จบเกมและดูคะแนน</button></div></div></div></div>
   <div class="ov dim" id="ovStage"><div class="card"><div class="hd" id="sT"></div><div class="bd"><div class="st3" id="sS"></div><div class="mut" id="sB"></div><div class="rw"><button class="btn" id="btnNext"></button></div></div></div></div>
   <div class="ov dim" id="ovEnd"><div class="card wide"><div class="hd" id="eT"></div><div class="bd"><div class="stars" id="eStar"></div><div class="st3" id="eS"></div><button class="btn hidden" id="btnCert" style="width:100%">รับเกียรติบัตร</button><div class="mut hidden" id="cNo"></div><h3 id="bT"></h3><div class="mut" id="sv"></div><div class="hidden" id="bd"></div><div id="rvW"><h3>ข้อที่ควรทบทวน</h3><div class="rv" id="rv"></div></div><div class="rw"><button class="btn" id="btnAgain">เล่นอีกครั้ง</button><button class="btn b2" id="btnHome">กลับหน้าแรก</button></div></div></div></div>
-  <div class="ov dim" id="ovCert"><div class="card wide" style="max-width:920px"><div class="hd" id="cT"></div><div class="bd"><img id="cI" alt="" style="width:100%;display:block;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto"><div class="mut" style="margin-top:8px"><span class="nw">บนโทรศัพท์</span> <span class="nw">แตะภาพค้างไว้เพื่อบันทึกได้เช่นกัน</span></div><div class="mut" id="cE" role="status"></div><div class="rw"><button class="btn" id="btnCS">บันทึกภาพ</button><button class="btn b2" id="btnCB">กลับ</button></div></div></div></div>
+  <div class="ov dim" id="ovCert"><div class="card wide" style="max-width:920px"><div class="hd" id="cT"></div><div class="bd"><img id="cI" alt="" style="width:100%;display:block;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto"><div class="cs3" id="cSt" role="group" aria-label="แบบเกียรติบัตร"></div><div class="mut" style="margin-top:8px"><span class="nw">แตะแบบที่ชอบ เพื่อดูภาพใหญ่ก่อนบันทึก</span> <span class="nw">บนโทรศัพท์</span> <span class="nw">แตะภาพค้างไว้เพื่อบันทึกได้เช่นกัน</span></div><div class="mut" id="cE" role="status"></div><div class="rw"><button class="btn" id="btnCS">บันทึกเกียรติบัตร</button><button class="btn b2" id="btnCB">กลับ</button></div></div></div></div>
 
   <div class="ov dim" id="ovAdm"><div class="card wide adm"><div class="hd">จัดการเกม</div><div class="bd">
     <div class="mut" id="aMode"></div>
@@ -258,9 +227,10 @@ textarea{width:100%;font:500 17px/1.5 Kanit,sans-serif;padding:9px 12px;border:2
     <h3>วางคำถามหลายข้อจาก Excel หรือ Google Sheets</h3><div class="mut">เรียงคอลัมน์ตามนี้ แล้วคัดลอกทั้งตารางมาวาง ข้อที่ถูกใส่ 1, 2, 3 หรือ ก, ข, ค ถ้าถูก 2 ข้อใส่ 1,2</div><div class="cl"><span>ด่าน</span><span>โจทย์</span><span>ตัวเลือก 1</span><span>ตัวเลือก 2</span><span>ตัวเลือก 3</span><span>ข้อที่ถูก</span><span>คำอธิบาย</span></div>
     <textarea id="pB" rows="4" aria-label="วางตารางคำถามที่นี่"></textarea><div class="mut" id="pI" role="status"></div><div class="tl"><button class="btn sm" id="pAdd" disabled>เพิ่มต่อจากคำถามเดิม</button><button class="btn sm b2" id="pRep" disabled>แทนที่คำถามเดิมทั้งเรื่อง</button></div>
     <h2>หน้าแรกเมื่อเปิดหลายเรื่อง</h2><div class="two"><div class="fd"><label for="pT">ชื่อเกมรวม</label><input type="text" id="pT" maxlength="40"></div><div class="fd" style="flex:2"><label for="pG">คำอธิบาย</label><input type="text" id="pG" maxlength="140"></div></div>
-    <h2>เกียรติบัตร</h2><div class="mut">นักเรียนที่เข้าเส้นชัยครบทุกด่านจะได้รับ ทุกเรื่องใช้รูปแบบเดียวกัน ชื่อและสีเปลี่ยนตามเรื่อง</div>
+    <h2>เกียรติบัตร</h2><div class="mut">นักเรียนที่เข้าเส้นชัยครบทุกด่านจะได้รับ มี 3 แบบให้นักเรียนเลือกเอง ชื่อเรื่องและสีเปลี่ยนตามเรื่องที่เล่น</div>
     <div class="fd" style="margin-top:10px"><label for="cAc">ข้อความกิจกรรม</label><input type="text" id="cAc" maxlength="120"></div>
     <div class="two"><div class="fd"><label for="cBy">ชื่อผู้มอบ</label><input type="text" id="cBy" maxlength="60"></div><div class="fd"><label for="cRo">ตำแหน่ง</label><input type="text" id="cRo" maxlength="60"></div><div class="fd"><label for="cMi">ตอบถูกอย่างน้อย (%) 0 = ได้ทุกคน</label><input type="number" id="cMi" min="0" max="100" inputmode="numeric"></div></div>
+    <div class="fd"><label>ลายเซ็นครู</label><div class="gb" id="gB"></div><div class="tl"><button class="btn sm b3" id="gP">เลือกรูปลายเซ็น</button><button class="btn sm hidden" id="gS">บันทึกลายเซ็น</button><button class="btn sm b2 hidden" id="gX">ลบ</button></div><input type="file" id="gF" accept="image/*" class="hidden" aria-label="รูปลายเซ็น"><div class="mut" id="gE" role="status"></div><div class="mut">เซ็นด้วยปากกาน้ำเงินหรือดำบนกระดาษขาว ถ่ายรูปในที่สว่าง ระบบจะลบพื้นขาวให้ ถ้าไม่ใส่จะเว้นที่ว่างไว้ให้เซ็นเอง</div></div>
     <div class="tl"><button class="btn sm b2" id="cPv">ดูตัวอย่างเกียรติบัตรของเรื่องที่เลือก</button></div>
     <h2>ชื่อนักปั่น</h2><div class="nms" id="aNames"></div>
     <h2>สำรองข้อมูล</h2><div class="tl"><button class="btn sm b2" id="aPull">ดึงจาก Google Sheet</button><button class="btn sm b2" id="aExp">ส่งออกทุกเรื่อง</button><button class="btn sm b2" id="aExp1">ส่งออกเฉพาะเรื่องที่เลือก</button><button class="btn sm b2" id="aImp">นำเข้าไฟล์</button><button class="btn sm b2" id="aRst">คืนคลังตั้งต้น</button><input type="file" id="aFile" accept="application/json,.json" class="hidden"></div>
@@ -269,6 +239,6 @@ textarea{width:100%;font:500 17px/1.5 Kanit,sans-serif;padding:9px 12px;border:2
   <div id="dlg" role="dialog" aria-modal="true"><div class="card" style="max-width:420px"><div class="hd" id="dT"></div><div class="bd"><input type="text" id="dI" autocomplete="off" aria-labelledby="dT"><div class="rw"><button class="btn b2" id="dN">ยกเลิก</button><button class="btn" id="dY">ตกลง</button></div></div></div></div>
   <div id="toast" role="status"></div><div id="load" class="show"><i></i><span id="loadT">กำลังเตรียมนักปั่นและเส้นทาง</span></div>
 </div>
-<script src="config.js"></script><script src="questions.js"></script><script src="models.js"></script><script src="game.js"></script>
+<script src="config.js"></script><script src="questions.js"></script><script src="models.js"></script><script src="game.js?v=4"></script>
 </body>
 </html>
